@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Chaves - Torneio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --switch-red: #ef4444;
+      --switch-blue: #3b82f6;
+      --accent: #10b981;
+      --gold: #f59e0b;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--switch-red) 0%, #1e293b 25%, #1e293b 75%, var(--switch-blue) 100%);
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 1350px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      height: fit-content;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--switch-blue);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--switch-blue);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #064e3b;
+      width: 100%;
+      font-size: 1rem;
+      padding: 0.8rem;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .add-player-box {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .player-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0.5rem;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 0.5rem;
+    }
+
+    .tag {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      padding: 0.28rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tag.is-finalist {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .final-toggle {
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.38rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-weight: 600;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .final-toggle:hover {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+    }
+
+    .tag.is-finalist .final-toggle {
+      background: var(--gold);
+      color: #1e1b08;
+    }
+
+    .tag .remove-btn {
+      cursor: pointer;
+      color: #fca5a5;
+      font-weight: bold;
+      padding-left: 0.1rem;
+    }
+
+    .summary-box {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    .summary-box strong {
+      color: white;
+    }
+
+    .bracket-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .phase-card.final-phase {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge-final {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .matches-grid.single-final-grid {
+      grid-template-columns: minmax(280px, 460px);
+    }
+
+    .match-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .match-card-header {
+      background: var(--surface-2);
+      padding: 0.5rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      color: #e2e8f0;
+    }
+
+    .console-tag {
+      color: #38bdf8;
+    }
+
+    .console-tag.final-tag {
+      color: #fcd34d;
+    }
+
+    .match-players {
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .player-slot {
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .player-slot:hover {
+      border-color: var(--switch-blue);
+    }
+
+    .player-slot.qualified {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .player-slot.champion {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--gold);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .player-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .seed-badge {
+      font-size: 0.68rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .champion-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2));
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .champion-banner h2 {
+      margin: 0 0 0.35rem 0;
+      color: #fcd34d;
+      font-size: 1.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .helper-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 Gerador de Chaves — Torneio</h1>
+  <div style="display:flex; gap:0.5rem;">
+    <button class="btn-danger btn-sm" onclick="resetTournament()">Resetar Tudo</button>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="panel">
+    <h2>1. Configuração do Torneio</h2>
+
+    <div class="form-group">
+      <label>Adicionar Participante</label>
+      <div class="add-player-box">
+        <input type="text" id="playerNameInput" placeholder="Nome do jogador..." onkeydown="if(event.key==='Enter') addPlayer()" />
+        <button class="btn-primary" style="width:auto;" onclick="addPlayer()">+</button>
+      </div>
+      <div style="margin-top:0.45rem;">
+        <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; font-weight:normal; color:#fde68a; font-size:0.82rem;">
+          <input type="checkbox" id="newPlayerDirectFinal" />
+          Adicionar já marcado como <strong>👑 Direto na Final</strong>
+        </label>
+      </div>
+
+      <div class="helper-actions">
+        <button class="btn-sm" style="background:var(--surface-2); color:var(--text);" onclick="toggleBulkInput()">Colar lista</button>
+        <button class="btn-sm" style="background:var(--surface-2); color:var(--text);" onclick="fillSamplePlayers()">Exemplo (16)</button>
+        <button class="btn-sm" style="background:var(--surface-2); color:var(--text);" onclick="clearPlayers()">Limpar</button>
+      </div>
+
+      <div id="bulkBox" style="display:none; margin-top:0.5rem;">
+        <textarea id="bulkTextarea" rows="4" placeholder="Cole os nomes separados por linha ou vírgula..."></textarea>
+        <button class="btn-primary btn-sm" style="margin-top:0.35rem;" onclick="addBulkPlayers()">Adicionar Lista</button>
+      </div>
+
+      <label style="margin-top:0.75rem;">
+        Inscritos (<span id="playerCount">0</span>)
+        <span id="finalistCountLabel" style="color:#fcd34d; font-weight:normal;"></span>
+      </label>
+      <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.25rem;">
+        Clique em <strong>👑 Final</strong> no nome para colocar o jogador direto na final única.
+      </div>
+      <div class="player-tags" id="playerTags"></div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label for="consoleCount">Consoles (Classificatórias)</label>
+        <input type="number" id="consoleCount" min="1" max="32" value="2" onchange="updatePreview()" />
+      </div>
+      <div class="form-group">
+        <label for="playersPerConsole">Jogadores / Console</label>
+        <input type="number" id="playersPerConsole" min="2" max="16" value="4" onchange="updatePreview()" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label for="advancePerMatch">Passam por Console</label>
+        <input type="number" id="advancePerMatch" min="1" max="15" value="2" onchange="updatePreview()" />
+      </div>
+      <div class="form-group">
+        <label for="phaseMode">Fases até a Final</label>
+        <select id="phaseMode" onchange="toggleManualPhases(); updatePreview()">
+          <option value="auto">Automático</option>
+          <option value="manual">Definir Manualmente</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" id="manualPhasesGroup" style="display:none;">
+      <label for="manualPhases">Quantidade Total de Fases (incluindo Final Única)</label>
+      <input type="number" id="manualPhases" min="1" max="10" value="3" onchange="updatePreview()" />
+    </div>
+
+    <div class="form-group">
+      <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:normal; color:var(--text);">
+        <input type="checkbox" id="shufflePlayers" checked />
+        Sortear ordem dos jogadores aleatoriamente
+      </label>
+    </div>
+
+    <div class="summary-box" id="simulationPreview">
+      Adicione pelo menos 2 jogadores para visualizar a estrutura de fases.
+    </div>
+
+    <button class="btn-success" onclick="startTournament()">Gerar Chaves do Torneio</button>
+  </aside>
+
+  <main class="bracket-area" id="bracketArea">
+    <div class="empty-state">
+      <h3>Nenhuma chave gerada ainda</h3>
+      <p>Adicione os jogadores à esquerda, marque quem vai direto para a final (se houver), configure os consoles para paralelizar as classificatórias e clique em <strong>Gerar Chaves do Torneio</strong>.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Cada item de players: { name: string, directFinal: boolean }
+  let players = [];
+  let tournament = null;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('switch_tournament_state');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        players = (parsed.players || []).map(p =>
+          typeof p === 'string' ? { name: p, directFinal: false } : { name: p.name, directFinal: !!p.directFinal }
+        );
+        tournament = parsed.tournament || null;
+        if (parsed.config) {
+          document.getElementById('consoleCount').value = parsed.config.consoleCount;
+          document.getElementById('playersPerConsole').value = parsed.config.playersPerConsole;
+          document.getElementById('advancePerMatch').value = parsed.config.advancePerMatch;
+          document.getElementById('phaseMode').value = parsed.config.phaseMode;
+          document.getElementById('manualPhases').value = parsed.config.manualPhases;
+          toggleManualPhases();
+        }
+      } catch (e) {}
+    }
+    renderPlayers();
+    updatePreview();
+    if (tournament) renderTournament();
+  });
+
+  function saveState() {
+    localStorage.setItem('switch_tournament_state', JSON.stringify({
+      players,
+      tournament,
+      config: getConfig()
+    }));
+  }
+
+  function getConfig() {
+    return {
+      consoleCount: Math.max(1, parseInt(document.getElementById('consoleCount').value) || 1),
+      playersPerConsole: Math.max(2, parseInt(document.getElementById('playersPerConsole').value) || 4),
+      advancePerMatch: Math.max(1, parseInt(document.getElementById('advancePerMatch').value) || 2),
+      phaseMode: document.getElementById('phaseMode').value,
+      manualPhases: Math.max(1, parseInt(document.getElementById('manualPhases').value) || 2),
+      shuffle: document.getElementById('shufflePlayers').checked
+    };
+  }
+
+  function toggleManualPhases() {
+    const mode = document.getElementById('phaseMode').value;
+    document.getElementById('manualPhasesGroup').style.display = mode === 'manual' ? 'block' : 'none';
+  }
+
+  function toggleBulkInput() {
+    const box = document.getElementById('bulkBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function addPlayer() {
+    const input = document.getElementById('playerNameInput');
+    const isDirect = document.getElementById('newPlayerDirectFinal').checked;
+    const name = input.value.trim();
+    if (!name) return;
+    players.push({ name, directFinal: isDirect });
+    input.value = '';
+    input.focus();
+    renderPlayers();
+    updatePreview();
+    saveState();
+  }
+
+  function addBulkPlayers() {
+    const raw = document.getElementById('bulkTextarea').value;
+    const isDirect = document.getElementById('newPlayerDirectFinal').checked;
+    const list = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+    if (list.length > 0) {
+      players.push(...list.map(name => ({ name, directFinal: isDirect })));
+      document.getElementById('bulkTextarea').value = '';
+      document.getElementById('bulkBox').style.display = 'none';
+      renderPlayers();
+      updatePreview();
+      saveState();
+    }
+  }
+
+  function toggleDirectFinal(index) {
+    players[index].directFinal = !players[index].directFinal;
+    renderPlayers();
+    updatePreview();
+    saveState();
+  }
+
+  function removePlayer(index) {
+    players.splice(index, 1);
+    renderPlayers();
+    updatePreview();
+    saveState();
+  }
+
+  function clearPlayers() {
+    players = [];
+    renderPlayers();
+    updatePreview();
+    saveState();
+  }
+
+  function fillSamplePlayers() {
+    const sampleNames = [
+      "Mario", "Luigi", "Peach", "Bowser",
+      "Link", "Zelda", "Samus", "Kirby",
+      "Pikachu", "Fox", "Yoshi", "Donkey Kong",
+      "Inkling", "Rosalina", "Toad", "Wario"
+    ];
+    players = sampleNames.map(name => ({ name, directFinal: false }));
+    renderPlayers();
+    updatePreview();
+    saveState();
+  }
+
+  function renderPlayers() {
+    const container = document.getElementById('playerTags');
+    const directCount = players.filter(p => p.directFinal).length;
+
+    document.getElementById('playerCount').textContent = players.length;
+    document.getElementById('finalistCountLabel').textContent =
+      directCount > 0 ? ` • 👑 ${directCount} direto na final` : '';
+
+    if (players.length === 0) {
+      container.innerHTML = '<span style="color:var(--muted); font-size:0.82rem;">Nenhum jogador adicionado.</span>';
+      return;
+    }
+
+    container.innerHTML = players.map((p, i) => `
+      <div class="tag ${p.directFinal ? 'is-finalist' : ''}">
+        <span>${escapeHtml(p.name)}</span>
+        <span class="final-toggle" onclick="toggleDirectFinal(${i})" title="Alternar vaga direta na final">
+          👑 Final
+        </span>
+        <span class="remove-btn" onclick="removePlayer(${i})" title="Remover">&times;</span>
+      </div>
+    `).join('');
+  }
+
+  function calculateStructure(allPlayers, cfg) {
+    if (allPlayers.length < 2) return null;
+
+    const perConsole = cfg.playersPerConsole;
+    const advance = Math.min(cfg.advancePerMatch, perConsole - 1);
+    const directFinalCount = allPlayers.filter(p => p.directFinal).length;
+    let regularCount = allPlayers.length - directFinalCount;
+
+    let phases = [];
+
+    if (regularCount === 0 || (cfg.phaseMode === 'manual' && cfg.manualPhases === 1)) {
+      phases.push({
+        phaseNumber: 1,
+        playersIn: allPlayers.length,
+        regularIn: regularCount,
+        directFinalIn: directFinalCount,
+        matchesCount: 1,
+        roundsNeeded: 1,
+        advancePerMatch: 1,
+        isFinal: true
+      });
+      return phases;
+    }
+
+    if (cfg.phaseMode === 'auto' && (regularCount + directFinalCount) <= perConsole) {
+      phases.push({
+        phaseNumber: 1,
+        playersIn: allPlayers.length,
+        regularIn: regularCount,
+        directFinalIn: directFinalCount,
+        matchesCount: 1,
+        roundsNeeded: 1,
+        advancePerMatch: 1,
+        isFinal: true
+      });
+      return phases;
+    }
+
+    const maxQualifierPhases = cfg.phaseMode === 'manual' ? (cfg.manualPhases - 1) : 12;
+
+    for (let p = 1; p <= maxQualifierPhases; p++) {
+      const matches = Math.max(1, Math.ceil(regularCount / perConsole));
+      const advancingFromThisPhase = matches * advance;
+
+      phases.push({
+        phaseNumber: p,
+        playersIn: regularCount,
+        matchesCount: matches,
+        roundsNeeded: Math.ceil(matches / cfg.consoleCount),
+        advancePerMatch: advance,
+        isFinal: false
+      });
+
+      regularCount = advancingFromThisPhase;
+
+      if (cfg.phaseMode === 'auto' && (regularCount + directFinalCount) <= perConsole) {
+        break;
+      }
+
+      if (regularCount <= 1 && cfg.phaseMode === 'auto') {
+        break;
+      }
+    }
+
+    const totalFinalists = regularCount + directFinalCount;
+    phases.push({
+      phaseNumber: phases.length + 1,
+      playersIn: totalFinalists,
+      regularIn: regularCount,
+      directFinalIn: directFinalCount,
+      matchesCount: 1,
+      roundsNeeded: 1,
+      advancePerMatch: 1,
+      isFinal: true
+    });
+
+    return phases;
+  }
+
+  function updatePreview() {
+    const preview = document.getElementById('simulationPreview');
+    const cfg = getConfig();
+
+    if (cfg.advancePerMatch >= cfg.playersPerConsole) {
+      preview.innerHTML = `<span style="color:#fca5a5;">⚠️ O número de classificados por console deve ser menor que o total de jogadores por console.</span>`;
+      return;
+    }
+
+    const structure = calculateStructure(players, cfg);
+    if (!structure) {
+      preview.innerHTML = 'Adicione pelo menos <strong>2 jogadores</strong> para calcular as fases.';
+      return;
+    }
+
+    const directCount = players.filter(p => p.directFinal).length;
+    const regularCount = players.length - directCount;
+
+    const lines = structure.map(st => {
+      if (st.isFinal) {
+        const detail = st.directFinalIn > 0
+          ? `${st.regularIn} classificado(s) + ${st.directFinalIn} direto(s) = ${st.playersIn} finalistas`
+          : `${st.playersIn} finalistas`;
+        return `<div><strong>🏆 Final Única:</strong> ${detail} (1 partida) → 1 Campeão</div>`;
+      }
+      return `<div><strong>Fase ${st.phaseNumber}:</strong> ${st.playersIn} jog. em ${st.matchesCount} partida(s) (${st.roundsNeeded} rodada(s) nos consoles) → passam ${st.advancePerMatch}/partida</div>`;
+    }).join('');
+
+    preview.innerHTML = `
+      <div style="margin-bottom:0.4rem;">
+        <strong>Estrutura:</strong> ${structure.length} fase(s) • ${regularCount} nas chaves + ${directCount} direto na Final
+      </div>
+      ${lines}
+    `;
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function distributePlayersIntoMatches(playerList, playersPerConsole, consoleCount) {
+    const numMatches = Math.max(1, Math.ceil(playerList.length / playersPerConsole));
+    const matches = Array.from({ length: numMatches }, (_, idx) => ({
+      matchIndex: idx + 1,
+      consoleNumber: (idx % consoleCount) + 1,
+      roundNumber: Math.floor(idx / consoleCount) + 1,
+      players: [],
+      winners: []
+    }));
+
+    playerList.forEach((player, i) => {
+      matches[i % numMatches].players.push(player);
+    });
+
+    return matches;
+  }
+
+  function startTournament() {
+    const cfg = getConfig();
+    if (players.length < 2) {
+      alert('Adicione pelo menos 2 jogadores para iniciar o torneio.');
+      return;
+    }
+    if (cfg.advancePerMatch >= cfg.playersPerConsole) {
+      alert('A quantidade de pessoas que passam por console deve ser menor que a quantidade de jogadores por console.');
+      return;
+    }
+
+    let regularPool = players.filter(p => !p.directFinal).map(p => p.name);
+    let directFinalPool = players.filter(p => p.directFinal).map(p => p.name);
+
+    if (cfg.shuffle) {
+      regularPool = shuffleArray(regularPool);
+      directFinalPool = shuffleArray(directFinalPool);
+    }
+
+    const plannedStructure = calculateStructure(players, cfg);
+    const totalPhases = plannedStructure.length;
+    const isPhase1Final = totalPhases === 1;
+
+    let firstMatches;
+    if (isPhase1Final) {
+      const allFinalists = [...regularPool, ...directFinalPool];
+      firstMatches = [{
+        matchIndex: 1,
+        consoleNumber: 1,
+        roundNumber: 1,
+        players: allFinalists,
+        winners: []
+      }];
+    } else {
+      firstMatches = distributePlayersIntoMatches(regularPool, cfg.playersPerConsole, cfg.consoleCount);
+    }
+
+    tournament = {
+      config: cfg,
+      totalPhases,
+      directFinalists: directFinalPool,
+      champion: null,
+      phases: [
+        {
+          phaseNumber: 1,
+          isFinal: isPhase1Final,
+          advanceQuota: isPhase1Final ? 1 : cfg.advancePerMatch,
+          matches: firstMatches
+        }
+      ]
+    };
+
+    saveState();
+    renderTournament();
+  }
+
+  function getMatchRequiredWinners(phase, match) {
+    if (phase.isFinal) return 1;
+    if (match.players.length <= 1) return 1;
+    return Math.max(1, Math.min(phase.advanceQuota, match.players.length - 1));
+  }
+
+  function togglePlayerQualification(phaseIdx, matchIdx, playerName) {
+    const phase = tournament.phases[phaseIdx];
+    const match = phase.matches[matchIdx];
+
+    if (phaseIdx < tournament.phases.length - 1) {
+      tournament.phases = tournament.phases.slice(0, phaseIdx + 1);
+      tournament.champion = null;
+    }
+
+    const effectiveQuota = getMatchRequiredWinners(phase, match);
+
+    const existingIndex = match.winners.indexOf(playerName);
+    if (existingIndex !== -1) {
+      match.winners.splice(existingIndex, 1);
+    } else {
+      if (match.winners.length >= effectiveQuota) {
+        match.winners.shift();
+      }
+      match.winners.push(playerName);
+    }
+
+    if (phase.isFinal) {
+      tournament.champion = match.winners[0] || null;
+    } else {
+      tournament.champion = null;
+    }
+
+    saveState();
+    renderTournament();
+  }
+
+  function advanceToNextPhase(phaseIdx) {
+    const currentPhase = tournament.phases[phaseIdx];
+    const cfg = tournament.config;
+
+    const qualifiedPlayers = [];
+    for (const m of currentPhase.matches) {
+      const needed = getMatchRequiredWinners(currentPhase, m);
+      if (m.winners.length < needed) {
+        alert(`Selecione os ${needed} classificado(s) na Partida ${m.matchIndex} (Console ${m.consoleNumber}) antes de gerar a próxima fase.`);
+        return;
+      }
+      qualifiedPlayers.push(...m.winners);
+    }
+
+    const nextPhaseNumber = currentPhase.phaseNumber + 1;
+    const isNextFinal = nextPhaseNumber >= tournament.totalPhases;
+
+    let nextMatches;
+    if (isNextFinal) {
+      const allFinalists = [...qualifiedPlayers, ...(tournament.directFinalists || [])];
+      nextMatches = [{
+        matchIndex: 1,
+        consoleNumber: 1,
+        roundNumber: 1,
+        players: allFinalists,
+        winners: []
+      }];
+    } else {
+      nextMatches = distributePlayersIntoMatches(qualifiedPlayers, cfg.playersPerConsole, cfg.consoleCount);
+    }
+
+    tournament.phases.push({
+      phaseNumber: nextPhaseNumber,
+      isFinal: isNextFinal,
+      advanceQuota: isNextFinal ? 1 : cfg.advancePerMatch,
+      matches: nextMatches
+    });
+
+    saveState();
+    renderTournament();
+  }
+
+  function renderTournament() {
+    const area = document.getElementById('bracketArea');
+    if (!tournament) return;
+
+    let html = '';
+
+    if (tournament.champion) {
+      html += `
+        <div class="champion-banner">
+          <h2>🏆 Campeão do Torneio: ${escapeHtml(tournament.champion)}</h2>
+          <p style="margin:0; color:#e2e8f0;">Torneio concluído em ${tournament.phases.length} fase(s)!</p>
+        </div>
+      `;
+    }
+
+    tournament.phases.forEach((phase, pIdx) => {
+      const isCurrentLatest = pIdx === tournament.phases.length - 1;
+      const phaseTitle = phase.isFinal
+        ? `🏆 Fase ${phase.phaseNumber} — FINAL ÚNICA`
+        : `Fase ${phase.phaseNumber} de ${tournament.totalPhases}`;
+
+      const instruction = phase.isFinal
+        ? `Partida única reunindo todos os finalistas • Clique no <strong>Campeão</strong>`
+        : `Clique nos <strong>${phase.advanceQuota} jogador(es)</strong> que avançam em cada console`;
+
+      const allMatchesReady = phase.matches.every(m => {
+        const needed = getMatchRequiredWinners(phase, m);
+        return m.winners.length >= needed;
+      });
+
+      const nextButtonLabel = (phase.phaseNumber + 1 === tournament.totalPhases)
+        ? `Gerar Final Única 🏆 &rarr;`
+        : `Gerar Fase ${phase.phaseNumber + 1} &rarr;`;
+
+      const badgeTextHeader = phase.isFinal
+        ? `Partida Única • ${phase.matches[0].players.length} finalistas`
+        : `${phase.matches.length} partida(s) • ${Math.ceil(phase.matches.length / tournament.config.consoleCount)} rodada(s) nos consoles`;
+
+      html += `
+        <section class="phase-card ${phase.isFinal ? 'final-phase' : ''}">
+          <div class="phase-header">
+            <div>
+              <div class="phase-title">
+                ${phaseTitle}
+                <span class="badge ${phase.isFinal ? 'badge-final' : ''}">
+                  ${badgeTextHeader}
+                </span>
+              </div>
+              <div style="font-size:0.85rem; color:var(--muted); margin-top:0.25rem;">${instruction}</div>
+            </div>
+
+            ${(!phase.isFinal && isCurrentLatest) ? `
+              <button class="btn-primary" style="width:auto; background:${allMatchesReady ? 'var(--accent)' : 'var(--surface-2)'}; color:${allMatchesReady ? '#064e3b' : 'var(--text)'};"
+                onclick="advanceToNextPhase(${pIdx})">
+                ${nextButtonLabel}
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="matches-grid ${phase.isFinal ? 'single-final-grid' : ''}">
+            ${phase.matches.map((match, mIdx) => {
+              const needed = getMatchRequiredWinners(phase, match);
+              const headerLeft = phase.isFinal
+                ? `Grande Final (Partida Única)`
+                : `Partida #${match.matchIndex} (Rodada ${match.roundNumber})`;
+              const headerRight = phase.isFinal
+                ? `<span class="console-tag final-tag">🏆 Console Principal</span>`
+                : `<span class="console-tag">🎮 Switch ${match.consoleNumber}</span>`;
+
+              return `
+                <div class="match-card">
+                  <div class="match-card-header">
+                    <span>${headerLeft}</span>
+                    ${headerRight}
+                  </div>
+                  <div class="match-players">
+                    ${match.players.map(player => {
+                      const isWinner = match.winners.includes(player);
+                      const isDirectSeed = phase.isFinal && (tournament.directFinalists || []).includes(player);
+                      const slotClass = isWinner ? (phase.isFinal ? 'champion' : 'qualified') : '';
+                      const badgeText = isWinner
+                        ? (phase.isFinal ? '👑 Campeão' : '✔ Passou')
+                        : 'Selecionar';
+                      return `
+                        <div class="player-slot ${slotClass}" onclick="togglePlayerQualification(${pIdx}, ${mIdx}, '${escapeJs(player)}')">
+                          <div class="player-name-wrap">
+                            <span>${escapeHtml(player)}</span>
+                            ${isDirectSeed ? '<span class="seed-badge">👑 Direto na Final</span>' : ''}
+                          </div>
+                          <span class="status-pill">${badgeText}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div style="padding:0.35rem 0.75rem; font-size:0.75rem; color:var(--muted); border-top:1px solid var(--border); display:flex; justify-content:space-between;">
+                    <span>${phase.isFinal ? 'Campeão' : 'Classificados'}: ${match.winners.length}/${needed}</span>
+                    <span>${match.players.length} no console</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    });
+
+    area.innerHTML = html;
+  }
+
+  function resetTournament() {
+    if (!confirm('Deseja limpar as chaves e reiniciar o torneio?')) return;
+    tournament = null;
+    localStorage.removeItem('switch_tournament_state');
+    document.getElementById('bracketArea').innerHTML = `
+      <div class="empty-state">
+        <h3>Chaves resetadas</h3>
+        <p>Configure os parâmetros à esquerda e clique em <strong>Gerar Chaves do Torneio</strong>.</p>
+      </div>
+    `;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function escapeJs(str) {
+    return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+</script>
+</body>
+</html>
